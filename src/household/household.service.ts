@@ -98,13 +98,14 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
         : {}),
     };
 
-    const docs = await this.householdModel
-      .find(filter)
-      .sort({ [query.sortBy]: query.sort })
-      .limit(query.pageSize)
-      .skip((query.page - 1) * query.pageSize);
-
-    const docsCount = await this.householdModel.countDocuments(filter);
+    const [docs, docsCount] = await Promise.all([
+      this.householdModel
+        .find(filter)
+        .sort({ [query.sortBy]: query.sort })
+        .limit(query.pageSize)
+        .skip((query.page - 1) * query.pageSize),
+      this.householdModel.countDocuments(filter),
+    ]);
 
     return {
       items: await this.withNames(this.toJSONs(docs, HouseholdDto)),

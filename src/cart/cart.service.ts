@@ -46,21 +46,18 @@ export class CartService extends SerializeService<CartEntity> {
   }
 
   private async getAccessibleCart(userId: string, cartId: string) {
-    const cart = await this.cartModel.findOne({
-      _id: cartId,
-      isDeleted: false,
-    });
+    const [cart, householdIds] = await Promise.all([
+      this.cartModel.findOne({ _id: cartId, isDeleted: false }),
+      this.getAccessibleHouseholdIds(userId),
+    ]);
 
-    if (!cart) throw new NotFoundException('Cart not found');
-
-    const userObjectId = new Types.ObjectId(userId);
-    const household = await this.householdModel.findOne({
-      _id: cart.householdId,
-      isDeleted: false,
-      $or: [{ createdBy: userObjectId }, { 'members.userId': userObjectId }],
-    });
-
-    if (!household) throw new NotFoundException('Cart not found');
+    if (
+      !cart ||
+      !householdIds.some(
+        (householdId) => householdId.toString() === cart.householdId.toString(),
+      )
+    )
+      throw new NotFoundException('Cart not found');
 
     return cart;
   }
@@ -136,16 +133,32 @@ export class CartService extends SerializeService<CartEntity> {
         : {}),
     };
 
-    const docs = await this.cartModel
-      .find(filter)
-      .sort({ [query.sortBy]: query.sort })
-      .limit(query.pageSize)
-      .skip((query.page - 1) * query.pageSize);
+    const [docs, docsCount, cartItems] = await Promise.all([
+      this.cartModel
+        .find(filter)
+        .sort({ [query.sortBy]: query.sort })
+        .limit(query.pageSize)
+        .skip((query.page - 1) * query.pageSize),
+      this.cartModel.countDocuments(filter),
+      this.cartItemModel
+        .find({ householdId: { $in: householdIds }, isDeleted: false })
+        .select('cartId isPurchased')
+        .lean(),
+    ]);
 
-    const docsCount = await this.cartModel.countDocuments(filter);
+    const carts = this.toJSONs(docs, CartDto);
+
+    carts.forEach((cart, index) => {
+      const itemsInCart = cartItems.filter(
+        (item) => item.cartId.toString() === docs[index].id,
+      );
+
+      cart.itemCount = itemsInCart.length;
+      cart.boughtCount = itemsInCart.filter((item) => item.isPurchased).length;
+    });
 
     return {
-      items: this.toJSONs(docs, CartDto),
+      items: carts,
       pagination: {
         total: docsCount,
         current: query.page,
@@ -218,11 +231,13 @@ export class CartService extends SerializeService<CartEntity> {
   }
 
   async findAllItems(userId: string, cartId: string) {
-    await this.getAccessibleCart(userId, cartId);
-
-    const docs = await this.cartItemModel
-      .find({ cartId, isDeleted: false })
-      .sort({ createdAt: -1 });
+    // Reads both at once. Without access, this throws and nothing is returned.
+    const [docs] = await Promise.all([
+      this.cartItemModel
+        .find({ cartId, isDeleted: false })
+        .sort({ createdAt: -1 }),
+      this.getAccessibleCart(userId, cartId),
+    ]);
 
     return this.toJSONs(docs, CartItemEntity);
   }

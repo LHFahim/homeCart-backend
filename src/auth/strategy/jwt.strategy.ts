@@ -26,8 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       throw new UnauthorizedException('Unauthorized user');
     }
 
-    user.lastLogin = new Date();
-    await user.save();
+    this.userService.recordActivity(user);
 
     return {
       id: payload.id,

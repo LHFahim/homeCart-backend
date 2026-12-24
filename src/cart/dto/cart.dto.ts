@@ -13,7 +13,15 @@ export class CreateCartDto extends PickType(CartEntity, [
 
 export class UpdateCartDto extends PartialType(CreateCartDto) {}
 
-export class CartDto extends CartEntity {}
+export class CartDto extends CartEntity {
+  @Expose()
+  @ApiProperty({ required: false, readOnly: true })
+  itemCount?: number;
+
+  @Expose()
+  @ApiProperty({ required: false, readOnly: true })
+  boughtCount?: number;
+}
 
 export class CartQueryDto extends PaginationQueryDto {
   @Expose()

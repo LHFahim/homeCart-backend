@@ -16,6 +16,8 @@ import {
 } from './dto/user.dto';
 import { UserEntity } from './entities/user.entity';
 
+const ACTIVITY_INTERVAL_MS = 5 * 60 * 1000;
+
 @Injectable()
 export class UserService extends SerializeService<UserEntity> {
   constructor(
@@ -113,6 +115,20 @@ export class UserService extends SerializeService<UserEntity> {
     if (!user) throw new NotFoundException('User not found');
 
     return this.toJSON(user, UserDto);
+  }
+
+  /** Notes that someone is active, without making their request wait. */
+  recordActivity(user: { _id: unknown; lastLogin?: Date }): void {
+    const now = Date.now();
+
+    if (user.lastLogin && now - user.lastLogin.getTime() < ACTIVITY_INTERVAL_MS)
+      return;
+
+    this.userModel
+      .updateOne({ _id: user._id }, { lastLogin: new Date(now) })
+      .catch((error: unknown) =>
+        console.error('Could not record user activity', error),
+      );
   }
 
   async findNamesByIds(ids: string[]): Promise<Map<string, string>> {
