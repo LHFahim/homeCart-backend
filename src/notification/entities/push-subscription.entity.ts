@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Prop } from '@typegoose/typegoose';
-import { Expose, Transform, Type } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsMongoId,
@@ -13,6 +13,7 @@ import {
 import { Model } from 'libraries/mongodb/modelOptions';
 import { Types } from 'mongoose';
 import { DocumentWithTimeStamps } from 'src/common/classes/documentWithTimeStamps';
+import { ObjectIdString } from 'src/common/decorator/object-id-string.decorator';
 
 export class BrowserPushKeys {
   @Expose()
@@ -46,7 +47,7 @@ export class BrowserPushKeys {
 export class PushSubscriptionEntity extends DocumentWithTimeStamps {
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({
     required: true,
     type: String,

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Prop } from '@typegoose/typegoose';
-import { Expose, Transform, Type } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import {
   IsArray,
   IsIn,
@@ -13,6 +13,7 @@ import {
 import { Model } from 'libraries/mongodb/modelOptions';
 import { Types } from 'mongoose';
 import { DocumentWithTimeStamps } from 'src/common/classes/documentWithTimeStamps';
+import { ObjectIdString } from 'src/common/decorator/object-id-string.decorator';
 
 export enum HouseholdMemberRoleEnum {
   OWNER = 'OWNER',
@@ -54,7 +55,7 @@ export class HouseholdSettings {
 
 export class HouseholdMember {
   @Expose()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @IsMongoId()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
@@ -97,7 +98,7 @@ export class HouseholdEntity extends DocumentWithTimeStamps {
   name: string;
 
   @Expose()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   createdBy: Types.ObjectId;

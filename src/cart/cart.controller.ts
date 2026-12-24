@@ -23,7 +23,11 @@ import {
   CreateCartDto,
   UpdateCartDto,
 } from './dto/cart.dto';
-import { CreateCartItemDto, UpdateCartItemDto } from './dto/cartItem.dto';
+import {
+  CreateCartItemDto,
+  SetCartItemPurchasedDto,
+  UpdateCartItemDto,
+} from './dto/cartItem.dto';
 
 @ApiTags('Carts')
 @Serialize()
@@ -100,6 +104,21 @@ export class CartController {
     @Body() body: UpdateCartItemDto,
   ) {
     return this.cartService.updateItem(userId, cartId, itemId, body);
+  }
+
+  @Patch(Routes[ControllersEnum.Carts].setItemPurchased)
+  setItemPurchased(
+    @UserId() userId: string,
+    @ResourceId() cartId: string,
+    @ResourceId('itemId') itemId: string,
+    @Body() body: SetCartItemPurchasedDto,
+  ) {
+    return this.cartService.setItemPurchased(
+      userId,
+      cartId,
+      itemId,
+      body.isPurchased,
+    );
   }
 
   @Delete(Routes[ControllersEnum.Carts].deleteOneItem)

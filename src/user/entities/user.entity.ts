@@ -61,6 +61,7 @@ export class UserEntity extends DocumentWithTimeStamps {
 
   @Expose()
   @IsString()
+  @IsOptional()
   @IsNotEmpty()
   @IsPhoneNumber()
   @ApiProperty({ required: false })

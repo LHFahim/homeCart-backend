@@ -31,6 +31,8 @@ export const Routes = {
     findOne: ':id',
     updateOne: ':id',
     deleteOne: ':id',
+    addMember: ':id/members',
+    removeMember: ':id/members/:memberId',
   },
   [ControllersEnum.Carts]: {
     create: '',
@@ -43,6 +45,7 @@ export const Routes = {
     findOneItem: ':id/items/:itemId',
     updateOneItem: ':id/items/:itemId',
     deleteOneItem: ':id/items/:itemId',
+    setItemPurchased: ':id/items/:itemId/purchased',
   },
 
   [ControllersEnum.Notifications]: {

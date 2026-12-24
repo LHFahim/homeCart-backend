@@ -260,6 +260,29 @@ export class CartService extends SerializeService<CartEntity> {
     return this.toJSON(item, CartItemEntity);
   }
 
+  async setItemPurchased(
+    userId: string,
+    cartId: string,
+    itemId: string,
+    isPurchased: boolean,
+  ) {
+    await this.getAccessibleCart(userId, cartId);
+
+    const item = await this.cartItemModel.findOneAndUpdate(
+      { _id: itemId, cartId, isDeleted: false },
+      {
+        isPurchased,
+        purchasedBy: isPurchased ? userId : null,
+        purchasedAt: isPurchased ? new Date() : null,
+      },
+      { new: true },
+    );
+
+    if (!item) throw new NotFoundException('Cart item not found');
+
+    return this.toJSON(item, CartItemEntity);
+  }
+
   async removeItem(userId: string, cartId: string, itemId: string) {
     await this.getAccessibleCart(userId, cartId);
 

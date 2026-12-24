@@ -16,6 +16,7 @@ import { ResourceId } from 'src/common/decorator/params.decorator';
 import { UserId } from 'src/common/decorator/user.decorator';
 import { APIVersions } from 'src/common/enum/api-versions.enum';
 import { ControllersEnum } from 'src/common/enum/controllers.enum';
+import { AddHouseholdMemberDto } from './dto/add-member.dto';
 import { CreateHouseholdDto } from './dto/create-household.dto';
 import { HouseholdQueryDto } from './dto/household.dto';
 import { UpdateHouseholdDto } from './dto/update-household.dto';
@@ -56,5 +57,23 @@ export class HouseholdController {
   @Delete(Routes[ControllersEnum.Households].deleteOne)
   remove(@UserId() userId: string, @ResourceId() id: string) {
     return this.householdService.remove(userId, id);
+  }
+
+  @Post(Routes[ControllersEnum.Households].addMember)
+  addMember(
+    @UserId() userId: string,
+    @ResourceId() id: string,
+    @Body() body: AddHouseholdMemberDto,
+  ) {
+    return this.householdService.addMember(userId, id, body.email);
+  }
+
+  @Delete(Routes[ControllersEnum.Households].removeMember)
+  removeMember(
+    @UserId() userId: string,
+    @ResourceId() id: string,
+    @ResourceId('memberId') memberId: string,
+  ) {
+    return this.householdService.removeMember(userId, id, memberId);
   }
 }

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Prop } from '@typegoose/typegoose';
-import { Expose, Transform, Type } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -13,6 +13,7 @@ import {
 import { Model } from 'libraries/mongodb/modelOptions';
 import { Types } from 'mongoose';
 import { DocumentWithTimeStamps } from 'src/common/classes/documentWithTimeStamps';
+import { ObjectIdString } from 'src/common/decorator/object-id-string.decorator';
 
 export enum CartStatusEnum {
   ACTIVE = 'ACTIVE',
@@ -37,14 +38,14 @@ export class CartEntity extends DocumentWithTimeStamps {
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   householdId: Types.ObjectId;
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   createdBy: Types.ObjectId;
@@ -89,21 +90,21 @@ export class CartItemEntity extends DocumentWithTimeStamps {
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   cartId: Types.ObjectId;
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   householdId: Types.ObjectId;
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   createdBy: Types.ObjectId;
@@ -161,7 +162,7 @@ export class CartItemEntity extends DocumentWithTimeStamps {
 
   @Expose()
   @IsMongoId()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: true, type: String })
   @Prop({ required: true, type: Types.ObjectId })
   addedBy: Types.ObjectId;
@@ -169,7 +170,7 @@ export class CartItemEntity extends DocumentWithTimeStamps {
   @Expose()
   @IsMongoId()
   @IsOptional()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: false, type: String })
   @Prop({ required: false, type: Types.ObjectId, default: null })
   assignedTo?: Types.ObjectId;
@@ -183,7 +184,7 @@ export class CartItemEntity extends DocumentWithTimeStamps {
   @Expose()
   @IsMongoId()
   @IsOptional()
-  @Transform(({ value }) => value?.toString())
+  @ObjectIdString()
   @ApiProperty({ required: false, type: String })
   @Prop({ required: false, type: Types.ObjectId, default: null })
   purchasedBy?: Types.ObjectId;

@@ -15,3 +15,7 @@ export class CreateCartItemDto extends PickType(CartItemEntity, [
 ]) {}
 
 export class UpdateCartItemDto extends PartialType(CreateCartItemDto) {}
+
+export class SetCartItemPurchasedDto extends PickType(CartItemEntity, [
+  'isPurchased',
+]) {}

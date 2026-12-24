@@ -1,7 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ReturnModelType } from '@typegoose/typegoose';
 import { SerializeService } from 'libraries/serializer/serialize';
 import { InjectModel } from 'nestjs-typegoose';
+import { UserService } from 'src/user/user.service';
 import { CreateHouseholdDto } from './dto/create-household.dto';
 import {
   HouseholdDto,
@@ -19,6 +24,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
   constructor(
     @InjectModel(HouseholdEntity)
     private readonly householdModel: ReturnModelType<typeof HouseholdEntity>,
+    private readonly userService: UserService,
   ) {
     super(HouseholdEntity);
   }
@@ -121,6 +127,71 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
         createdBy: userId,
       },
       { isDeleted: true },
+      { new: true },
+    );
+
+    if (!household) throw new NotFoundException('Household not found');
+
+    return this.toJSON(household, HouseholdDto);
+  }
+
+  async addMember(
+    userId: string,
+    id: string,
+    email: string,
+  ): Promise<HouseholdDto> {
+    // Only the person who created the household can change who is in it.
+    const household = await this.householdModel.findOne({
+      _id: id,
+      createdBy: userId,
+      isDeleted: false,
+    });
+
+    if (!household) throw new NotFoundException('Household not found');
+
+    const trimmedEmail = email.trim();
+    const member =
+      (await this.userService.findUserByEmail(trimmedEmail.toLowerCase())) ??
+      (await this.userService.findUserByEmail(trimmedEmail));
+
+    if (!member || member.isDeleted)
+      throw new NotFoundException(
+        'No account uses that email. Ask them to sign up first',
+      );
+
+    // The $ne condition keeps a double submit from adding the same person twice.
+    const updated = await this.householdModel.findOneAndUpdate(
+      { _id: id, isDeleted: false, 'members.userId': { $ne: member._id } },
+      {
+        $push: {
+          members: {
+            userId: member._id,
+            displayName: `${member.firstName} ${member.lastName}`.trim(),
+            role: HouseholdMemberRoleEnum.MEMBER,
+            joinedAt: new Date(),
+          },
+        },
+      },
+      { new: true },
+    );
+
+    if (!updated)
+      throw new BadRequestException('That person is already in this household');
+
+    return this.toJSON(updated, HouseholdDto);
+  }
+
+  async removeMember(
+    userId: string,
+    id: string,
+    memberId: string,
+  ): Promise<HouseholdDto> {
+    if (memberId === userId)
+      throw new BadRequestException('You cannot remove yourself');
+
+    const household = await this.householdModel.findOneAndUpdate(
+      { _id: id, createdBy: userId, isDeleted: false },
+      { $pull: { members: { userId: memberId } } },
       { new: true },
     );
 

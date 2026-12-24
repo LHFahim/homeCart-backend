@@ -44,9 +44,12 @@ export class AuthService extends SerializeService<UserEntity> {
 
     body.password = await this.getHashedPassword(body.password);
 
-    const user = await this.userService.createUser({
+    await this.userService.createUser({
       ...body,
     });
+
+    // createUser returns a serialized user without _id, which the tokens need.
+    const user = await this.userService.findUserByEmail(body.email);
 
     return this.getAuthResponse(user);
   }
@@ -85,7 +88,7 @@ export class AuthService extends SerializeService<UserEntity> {
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.userService.findUserByEmail(email);
 
-    if (await bcrypt.compare(password, user.password)) {
+    if (user && (await bcrypt.compare(password, user.password))) {
       return { email: user.email, id: user.id };
     }
     return null;
