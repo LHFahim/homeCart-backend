@@ -36,6 +36,34 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
     };
   }
 
+  /** Fills in people's current names. The owner is not in the member list. */
+  private async withNames(households: HouseholdDto[]): Promise<HouseholdDto[]> {
+    const ids = households.flatMap((household) => [
+      household.createdBy.toString(),
+      ...(household.members ?? []).map((member) => member.userId.toString()),
+    ]);
+    const names = await this.userService.findNamesByIds([...new Set(ids)]);
+
+    for (const household of households) {
+      household.ownerName = names.get(household.createdBy.toString());
+
+      for (const member of household.members ?? []) {
+        member.displayName =
+          names.get(member.userId.toString()) || member.displayName;
+      }
+    }
+
+    return households;
+  }
+
+  private async toHouseholdDto(
+    household: HouseholdEntity,
+  ): Promise<HouseholdDto> {
+    const [dto] = await this.withNames([this.toJSON(household, HouseholdDto)]);
+
+    return dto;
+  }
+
   async create(
     userId: string,
     body: CreateHouseholdDto,
@@ -56,7 +84,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
       })),
     });
 
-    return this.toJSON(household, HouseholdDto);
+    return this.toHouseholdDto(household);
   }
 
   async findAll(
@@ -79,7 +107,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
     const docsCount = await this.householdModel.countDocuments(filter);
 
     return {
-      items: this.toJSONs(docs, HouseholdDto),
+      items: await this.withNames(this.toJSONs(docs, HouseholdDto)),
       pagination: {
         total: docsCount,
         current: query.page,
@@ -98,7 +126,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
 
     if (!household) throw new NotFoundException('Household not found');
 
-    return this.toJSON(household, HouseholdDto);
+    return this.toHouseholdDto(household);
   }
 
   async update(
@@ -117,7 +145,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
 
     if (!household) throw new NotFoundException('Household not found');
 
-    return this.toJSON(household, HouseholdDto);
+    return this.toHouseholdDto(household);
   }
 
   async remove(userId: string, id: string): Promise<HouseholdDto> {
@@ -132,7 +160,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
 
     if (!household) throw new NotFoundException('Household not found');
 
-    return this.toJSON(household, HouseholdDto);
+    return this.toHouseholdDto(household);
   }
 
   async addMember(
@@ -178,7 +206,7 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
     if (!updated)
       throw new BadRequestException('That person is already in this household');
 
-    return this.toJSON(updated, HouseholdDto);
+    return this.toHouseholdDto(updated);
   }
 
   async removeMember(
@@ -197,6 +225,6 @@ export class HouseholdService extends SerializeService<HouseholdEntity> {
 
     if (!household) throw new NotFoundException('Household not found');
 
-    return this.toJSON(household, HouseholdDto);
+    return this.toHouseholdDto(household);
   }
 }

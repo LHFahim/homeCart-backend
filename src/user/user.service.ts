@@ -114,4 +114,17 @@ export class UserService extends SerializeService<UserEntity> {
 
     return this.toJSON(user, UserDto);
   }
+
+  async findNamesByIds(ids: string[]): Promise<Map<string, string>> {
+    const users = await this.userModel
+      .find({ _id: { $in: ids } })
+      .select('firstName lastName');
+
+    return new Map(
+      users.map((user) => [
+        user.id,
+        [user.firstName, user.lastName].filter(Boolean).join(' ').trim(),
+      ]),
+    );
+  }
 }
