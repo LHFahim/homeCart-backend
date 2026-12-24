@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: homecart-backend
+    runtime: node
+    plan: free
+    branch: master
+    buildCommand: yarn install --frozen-lockfile --production=false && yarn build
+    startCommand: yarn start:prod
+    healthCheckPath: /api
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TOKEN_EXPIRES_IN
+        value: 1d
+      - key: JWT_REFRESH_TOKEN_EXPIRES_IN
+        value: 7d
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: WEB_PUSH_PUBLIC_KEY
+        sync: false
+      - key: WEB_PUSH_PRIVATE_KEY
+        sync: false
+      - key: WEB_PUSH_SUBJECT
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: REMINDER_TIMEZONE
+        value: Australia/Sydney
+      - key: HIGH_PRIORITY_REMINDERS_ENABLED
+        value: "false"
