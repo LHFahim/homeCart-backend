@@ -23,6 +23,7 @@ import {
   CreateCartDto,
   UpdateCartDto,
 } from './dto/cart.dto';
+import { SetCartReminderDto } from './dto/cart-reminder.dto';
 import {
   CreateCartItemDto,
   SetCartItemPurchasedDto,
@@ -71,6 +72,15 @@ export class CartController {
   @Delete(Routes[ControllersEnum.Carts].deleteOne)
   remove(@UserId() userId: string, @ResourceId() id: string) {
     return this.cartService.remove(userId, id);
+  }
+
+  @Patch(Routes[ControllersEnum.Carts].setReminder)
+  setReminder(
+    @UserId() userId: string,
+    @ResourceId() id: string,
+    @Body() body: SetCartReminderDto,
+  ) {
+    return this.cartService.setReminder(userId, id, body.reminderAt);
   }
 
   @Post(Routes[ControllersEnum.Carts].createItem)

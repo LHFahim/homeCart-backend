@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ReturnModelType } from '@typegoose/typegoose';
 import { SerializeService } from 'libraries/serializer/serialize';
 import { InjectModel } from 'nestjs-typegoose';
@@ -183,6 +187,27 @@ export class CartService extends SerializeService<CartEntity> {
         householdId: { $in: await this.getAccessibleHouseholdIds(userId) },
       },
       { ...body },
+      { new: true },
+    );
+
+    if (!cart) throw new NotFoundException('Cart not found');
+
+    return this.toJSONe(cart);
+  }
+
+  async setReminder(userId: string, id: string, reminderAt: string | null) {
+    const date = reminderAt === null ? null : new Date(reminderAt);
+
+    if (date && date.getTime() <= Date.now())
+      throw new BadRequestException('Pick a time in the future');
+
+    const cart = await this.cartModel.findOneAndUpdate(
+      {
+        _id: id,
+        isDeleted: false,
+        householdId: { $in: await this.getAccessibleHouseholdIds(userId) },
+      },
+      { reminderAt: date },
       { new: true },
     );
 

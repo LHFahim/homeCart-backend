@@ -70,6 +70,13 @@ export class CartEntity extends DocumentWithTimeStamps {
   @Prop({ required: false, type: Date, default: null })
   completedAt?: Date;
 
+  /** When to remind the household about this cart. Cleared once sent. */
+  @Expose()
+  @IsOptional()
+  @ApiProperty({ required: false, type: Date, nullable: true })
+  @Prop({ required: false, type: Date, default: null })
+  reminderAt?: Date | null;
+
   @Prop({ required: false, type: Boolean, default: true })
   @Expose()
   isActive: boolean;

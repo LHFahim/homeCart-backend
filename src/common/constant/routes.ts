@@ -46,6 +46,7 @@ export const Routes = {
     updateOneItem: ':id/items/:itemId',
     deleteOneItem: ':id/items/:itemId',
     setItemPurchased: ':id/items/:itemId/purchased',
+    setReminder: ':id/reminder',
   },
 
   [ControllersEnum.Notifications]: {

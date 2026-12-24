@@ -21,6 +21,12 @@ export interface PushNotificationPayload {
   data?: Record<string, unknown>;
 }
 
+export interface PushDeliveryOptions {
+  /** How long to keep trying a device that is off or offline. */
+  ttlSeconds?: number;
+  urgency?: webPush.Urgency;
+}
+
 interface WebPushErrorLike {
   statusCode?: number;
   body?: string;
@@ -117,6 +123,7 @@ export class NotificationService implements OnModuleInit {
   async sendToUser(
     userId: string,
     payload: PushNotificationPayload,
+    { ttlSeconds = 60, urgency = 'normal' }: PushDeliveryOptions = {},
   ): Promise<{
     subscriptions: number;
     sent: number;
@@ -146,8 +153,8 @@ export class NotificationService implements OnModuleInit {
             pushSubscription,
             JSON.stringify(payload),
             {
-              TTL: 60,
-              urgency: 'normal',
+              TTL: ttlSeconds,
+              urgency,
             },
           );
 
@@ -188,11 +195,15 @@ export class NotificationService implements OnModuleInit {
     };
   }
 
-  async sendToUsers(userIds: string[], payload: PushNotificationPayload) {
+  async sendToUsers(
+    userIds: string[],
+    payload: PushNotificationPayload,
+    options?: PushDeliveryOptions,
+  ) {
     const uniqueUserIds = [...new Set(userIds)];
 
     const results = await Promise.all(
-      uniqueUserIds.map((userId) => this.sendToUser(userId, payload)),
+      uniqueUserIds.map((userId) => this.sendToUser(userId, payload, options)),
     );
 
     return results.reduce(
