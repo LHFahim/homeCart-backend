@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ReturnModelType } from '@typegoose/typegoose';
 import { SerializeService } from 'libraries/serializer/serialize';
 import { InjectModel } from 'nestjs-typegoose';
@@ -83,6 +87,13 @@ export class UserService extends SerializeService<UserEntity> {
   }
 
   async update(userId: string, id: string, body: UpdateUserDto) {
+    if (body.email) {
+      const emailOwner = await this.findUserByEmail(body.email);
+
+      if (emailOwner && emailOwner.id !== id)
+        throw new BadRequestException('That email is already in use');
+    }
+
     const user = await this.userModel.findOneAndUpdate(
       { _id: id },
       { ...body },

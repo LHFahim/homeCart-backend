@@ -4,6 +4,7 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
+  NotImplementedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -120,24 +121,10 @@ export class AdminAuthService extends SerializeService<UserEntity> {
     return await bcrypt.hash(password, salt);
   }
 
-  async resetPassword(dto: ResetPasswordDto) {
-    if (dto.newPassword !== dto.confirmNewPassword)
-      throw new BadRequestException('Passwords do not match');
-
-    const user = await this.userService.findUserByPanel(
-      dto.email,
-      PanelType.ADMIN,
-    );
-    if (!user) throw new NotFoundException('User is not found');
-    if (user.authProvider !== AuthProvider.EMAIL)
-      throw new BadRequestException(
-        'Reset password only works with email registration',
-      );
-
-    user.password = await this.getHashedPassword(dto.newPassword);
-    await user.save();
-
-    return 'Password reset successful';
+  async resetPassword(_dto: ResetPasswordDto): Promise<string> {
+    // Reset codes are never sent or stored, so a request cannot be verified.
+    // Keep this closed until they are: it is reachable without signing in.
+    throw new NotImplementedException('Password reset is not available yet');
   }
 
   async resetPasswordSendCode(dto: ResetPasswordSendCodeDto) {

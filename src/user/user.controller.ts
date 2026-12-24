@@ -10,6 +10,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Serialize } from 'libraries/serializer/serializer.decorator';
+import {
+  AdminOnlyGuard,
+  SelfOrAdminGuard,
+} from 'src/auth/guards/account-access.guard';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { Routes } from 'src/common/constant/routes';
 import { ResourceId } from 'src/common/decorator/params.decorator';
@@ -35,6 +39,7 @@ export class UserController {
   @ApiResponse({
     type: UserPaginatedDto,
   })
+  @UseGuards(AdminOnlyGuard)
   @Get(Routes[ControllersEnum.Users].findAll)
   findAll(
     @Request() request: any,
@@ -46,6 +51,7 @@ export class UserController {
   @ApiResponse({
     type: UserDto,
   })
+  @UseGuards(SelfOrAdminGuard)
   @Get(Routes[ControllersEnum.Users].findOne)
   findOne(@ResourceId() id: string) {
     return this.userService.findUserById(id);
@@ -54,6 +60,7 @@ export class UserController {
   @ApiResponse({
     type: UserDto,
   })
+  @UseGuards(SelfOrAdminGuard)
   @Patch(Routes[ControllersEnum.Users].updateOne)
   update(
     @UserId() userId: string,
@@ -66,6 +73,7 @@ export class UserController {
   @ApiResponse({
     type: UserDto,
   })
+  @UseGuards(SelfOrAdminGuard)
   @Delete(Routes[ControllersEnum.Users].deleteOne)
   remove(@UserId() userId: string, @ResourceId() id: string) {
     return this.userService.remove(userId, id);
